@@ -36,11 +36,8 @@
 		*  same time as initialising the ezSQL_sqlite3 class
 		*/
 
-		function ezSQL_sqlite3($dbpath='', $dbname='')
+		function __construct($dbpath='', $dbname='')
 		{
-			// Turn on track errors 
-			ini_set('track_errors',1);
-			
 			if ( $dbpath && $dbname )
 			{
 				$this->connect($dbpath, $dbname);
@@ -62,13 +59,15 @@
 				$this->show_errors ? trigger_error($ezsql_sqlite3_str[1],E_USER_WARNING) : null;
 			}
 			// Try to establish the server database handle
-			else if ( ! $this->dbh = @new SQLite3($dbpath.$dbname) )
-			{
-				$this->register_error($php_errormsg);
-				$this->show_errors ? trigger_error($php_errormsg,E_USER_WARNING) : null;
-			}
-			else
-			{
+			else {
+				try {
+					$this->dbh = new SQLite3($dbpath.$dbname);
+				} catch (Throwable $error) {
+					$this->register_error($error->getMessage());
+					$this->show_errors ? trigger_error($error->getMessage(), E_USER_WARNING) : null;
+					return false;
+				}
+
 				$return_val = true;
 				$this->conn_queries = 0;
 			}

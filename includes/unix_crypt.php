@@ -11,7 +11,7 @@ function unix_crypt($password) {
   $encrypt_method = is_array($cfg) && array_key_exists('encrypt_method', $cfg) ? $cfg['encrypt_method'] : "MD5";
   $salt = "";
 
-  if ($cfg['read_login_defs']) {
+  if (!empty($cfg['read_login_defs'])) {
     $login_defs = file_get_contents("/etc/login.defs");
     if ($login_defs !== -1) {
       if (preg_match('/[\r\n]+\s*ENCRYPT_METHOD\s+(.*?)[\r\n]/', $login_defs, $matches))

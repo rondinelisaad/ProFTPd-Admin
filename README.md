@@ -42,6 +42,21 @@ If you want to upgrade the hashing algorithm you have to change all passwords af
 
 ## Installation
 
+### Requirements
+
+* PHP 8.3 or PHP 8.4
+* The `mysqli` extension for MySQL/MariaDB, or the `sqlite3` extension for SQLite
+
+Configurations that still use `db_type = "mysql"` are accepted for compatibility,
+but the application uses `mysqli` internally because the old `mysql_*` extension
+is not available in PHP 8.
+
+Run the compatibility smoke test with:
+
+```sh
+php tests/compatibility_smoke.php
+```
+
 ### Using MySQL and SHA1
 
 1. Install ProFTPd with MySQL support

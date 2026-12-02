@@ -68,7 +68,7 @@ $cfg['max_gid'] = 19999;
 $cfg['userid_filter_separator'] = ""; // try "-" or "_" as separators
 
 // use this block for a mysql backend
-$cfg['db_type'] = "mysqli"; // if unset, 'db_type' defaults to mysqli
+$cfg['db_type'] = "mysqli"; // PHP 8 uses mysqli; legacy "mysql" is treated as an alias
 $cfg['db_host'] = "localhost";
 $cfg['db_name'] = "database";
 $cfg['db_user'] = "user";

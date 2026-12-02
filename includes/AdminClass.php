@@ -13,18 +13,16 @@
 
 // hash_pbkdf2 implementation for 5.3 <= PHP < 5.5
 if ($cfg['passwd_encryption'] == "pbkdf2") {
-  require "hash_pbkdf2_compat.php";
+  require_once __DIR__ . "/hash_pbkdf2_compat.php";
 } elseif ($cfg['passwd_encryption'] == "crypt") {
-  require "unix_crypt.php";
+  require_once __DIR__ . "/unix_crypt.php";
 }
 
-include_once "ez_sql_core.php";
-if (!isset($cfg['db_type']) || $cfg['db_type'] == "mysqli") {
-  include_once "ez_sql_mysqli.php";
-} elseif ($cfg['db_type'] == "mysql") {
-  include_once "ez_sql_mysql.php";
+require_once __DIR__ . "/ez_sql_core.php";
+if (!isset($cfg['db_type']) || in_array($cfg['db_type'], array("mysqli", "mysql"), true)) {
+  require_once __DIR__ . "/ez_sql_mysqli.php";
 } elseif ($cfg['db_type'] == "sqlite3") {
-  include_once "ez_sql_sqlite3.php";
+  require_once __DIR__ . "/ez_sql_sqlite3.php";
 } else {
   trigger_error('Unsupported database type: "'.$cfg['db_type'].'"', E_USER_WARNING);
 }
@@ -61,13 +59,12 @@ class AdminClass {
      * initialize the database connection via ezSQL_mysql
      * @param Array $cfg configuration array retrieved from config.php to store in the object
      */
-    function AdminClass($cfg) {
+    function __construct($cfg) {
         $this->config = $cfg;
-        // if db_type is not set, default to mysqli
-        if (!isset($cfg['db_type']) || $cfg['db_type'] == "mysqli") {
+        // PHP 7+ removed ext/mysql. Keep "mysql" as a compatibility alias
+        // for existing configurations, using mysqli underneath.
+        if (!isset($cfg['db_type']) || in_array($cfg['db_type'], array("mysqli", "mysql"), true)) {
             $this->dbConn = new ezSQL_mysqli($this->config['db_user'], $this->config['db_pass'], $this->config['db_name'], $this->config['db_host']);
-        } elseif ($cfg['db_type'] == "mysql") {
-            $this->dbConn = new ezSQL_mysql($this->config['db_user'], $this->config['db_pass'], $this->config['db_name'], $this->config['db_host']);
         } elseif ($cfg['db_type'] == "sqlite3") {
             $this->dbConn = new ezSQL_sqlite3($this->config['db_path'], $this->config['db_name']);
         } else {
@@ -98,8 +95,10 @@ class AdminClass {
             $field_members = $this->config['field_members'];
             foreach ($result as $group) {
                 $names = explode(",", $group->$field_members);
-                reset($names);
-                while (list($key, $name) = each($names)) {
+                foreach ($names as $name) {
+                    if ($name === '') {
+                        continue;
+                    }
                     $data[$name][$group->$field_gid] = $group->$field_groupname;
                 }
             }

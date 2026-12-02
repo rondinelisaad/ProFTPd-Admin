@@ -51,6 +51,13 @@
 		var $sql_log_file     = false;
 		var $do_profile       = false;
 		var $profile_times    = array();
+		var $last_result      = array();
+		var $from_disk_cache  = false;
+		var $func_call        = null;
+		var $num_rows         = 0;
+		var $insert_id        = 0;
+		var $dbh              = null;
+		var $result           = null;
 
 		// == TJH == default now needed for echo of debug function
 		var $debug_echo_is_on = true;
@@ -116,7 +123,7 @@
 		function flush()
 		{
 			// Get rid of these
-			$this->last_result = null;
+			$this->last_result = array();
 			$this->col_info = null;
 			$this->last_query = null;
 			$this->from_disk_cache = false;
@@ -139,7 +146,7 @@
 			}
 
 			// Extract var out of cached results based x,y vals
-			if ( $this->last_result[$y] )
+			if ( isset($this->last_result[$y]) )
 			{
 				$values = array_values(get_object_vars($this->last_result[$y]));
 			}
@@ -167,17 +174,17 @@
 			// If the output is an object then return object using the row offset..
 			if ( $output == OBJECT )
 			{
-				return $this->last_result[$y]?$this->last_result[$y]:null;
+				return isset($this->last_result[$y]) ? $this->last_result[$y] : null;
 			}
 			// If the output is an associative array then return row as such..
 			elseif ( $output == ARRAY_A )
 			{
-				return $this->last_result[$y]?get_object_vars($this->last_result[$y]):null;
+				return isset($this->last_result[$y]) ? get_object_vars($this->last_result[$y]) : null;
 			}
 			// If the output is an numerical array then return row as such..
 			elseif ( $output == ARRAY_N )
 			{
-				return $this->last_result[$y]?array_values(get_object_vars($this->last_result[$y])):null;
+				return isset($this->last_result[$y]) ? array_values(get_object_vars($this->last_result[$y])) : null;
 			}
 			// If invalid output type was specified..
 			else

@@ -19,11 +19,12 @@
         </div>
         <div id="navbar" class="navbar-collapse collapse">
           <ul class="nav navbar-nav">
-            <li <?php if (strpos($_SERVER['REQUEST_URI'], 'index.php') !== FALSE) { ?>class="active"<?php } ?>><a href="index.php">Home</a></li>
-            <li <?php if (strpos($_SERVER['REQUEST_URI'], 'groups.php') !== FALSE) { ?>class="active"<?php } ?>><a href="groups.php">Groups</a></li>
-            <li <?php if (strpos($_SERVER['REQUEST_URI'], 'users.php') !== FALSE) { ?>class="active"<?php } ?>><a href="users.php">Users</a></li>
-            <li <?php if (strpos($_SERVER['REQUEST_URI'], 'add_group.php') !== FALSE) { ?>class="active"<?php } ?>><a href="add_group.php">Add group</a></li>
-            <li <?php if (strpos($_SERVER['REQUEST_URI'], 'add_user.php') !== FALSE) { ?>class="active"<?php } ?>><a href="add_user.php">Add user</a></li>
+            <?php $request_uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : ''; ?>
+            <li <?php if (strpos($request_uri, 'index.php') !== FALSE) { ?>class="active"<?php } ?>><a href="index.php">Home</a></li>
+            <li <?php if (strpos($request_uri, 'groups.php') !== FALSE) { ?>class="active"<?php } ?>><a href="groups.php">Groups</a></li>
+            <li <?php if (strpos($request_uri, 'users.php') !== FALSE) { ?>class="active"<?php } ?>><a href="users.php">Users</a></li>
+            <li <?php if (strpos($request_uri, 'add_group.php') !== FALSE) { ?>class="active"<?php } ?>><a href="add_group.php">Add group</a></li>
+            <li <?php if (strpos($request_uri, 'add_user.php') !== FALSE) { ?>class="active"<?php } ?>><a href="add_user.php">Add user</a></li>
           </ul>
         </div><!-- /.navbar-collapse -->
       </div>
